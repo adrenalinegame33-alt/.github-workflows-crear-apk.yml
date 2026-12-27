@@ -1,0 +1,226 @@
+name: Crear APK
+on: [push, workflow_dispatch]
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
+      - uses: gradle/actions/setup-gradle@v4
+        with: {gradle-version: '8.9'}
+      - name: Crear proyecto
+        run: |
+          mkdir -p "$(dirname 'settings.gradle')"
+          cat > 'settings.gradle' <<'EOF'
+          pluginManagement{repositories{google();mavenCentral();gradlePluginPortal()}}
+          dependencyResolutionManagement{repositories{google();mavenCentral()}}
+          include ':app'
+          EOF
+          mkdir -p "$(dirname 'build.gradle')"
+          cat > 'build.gradle' <<'EOF'
+          plugins{id 'com.android.application' version '8.7.3' apply false}
+          EOF
+          mkdir -p "$(dirname 'app/build.gradle')"
+          cat > 'app/build.gradle' <<'EOF'
+          plugins{id 'com.android.application'}
+          android{
+           namespace 'com.galeria.flor'
+           compileSdk 35
+           defaultConfig{applicationId 'com.galeria.flor';minSdk 26;targetSdk 34;versionCode 1;versionName '1.0'}
+          }
+          EOF
+          mkdir -p "$(dirname 'app/src/main/AndroidManifest.xml')"
+          cat > 'app/src/main/AndroidManifest.xml' <<'EOF'
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+          <application android:label="Mi galería" android:icon="@drawable/flor" android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
+           <activity android:name=".MainActivity" android:exported="true" android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode">
+            <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+           </activity>
+          </application>
+          </manifest>
+          EOF
+          mkdir -p "$(dirname 'app/src/main/res/drawable/flor.xml')"
+          cat > 'app/src/main/res/drawable/flor.xml' <<'EOF'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+          <group android:rotation="0" android:pivotX="54" android:pivotY="54"><path android:fillColor="#E8618C" android:pathData="M54,22a13,17 0,1 0,0.1 0z"/></group>
+          <group android:rotation="60" android:pivotX="54" android:pivotY="54"><path android:fillColor="#E8618C" android:pathData="M54,22a13,17 0,1 0,0.1 0z"/></group>
+          <group android:rotation="120" android:pivotX="54" android:pivotY="54"><path android:fillColor="#E8618C" android:pathData="M54,22a13,17 0,1 0,0.1 0z"/></group>
+          <group android:rotation="180" android:pivotX="54" android:pivotY="54"><path android:fillColor="#E8618C" android:pathData="M54,22a13,17 0,1 0,0.1 0z"/></group>
+          <group android:rotation="240" android:pivotX="54" android:pivotY="54"><path android:fillColor="#E8618C" android:pathData="M54,22a13,17 0,1 0,0.1 0z"/></group>
+          <group android:rotation="300" android:pivotX="54" android:pivotY="54"><path android:fillColor="#E8618C" android:pathData="M54,22a13,17 0,1 0,0.1 0z"/></group>
+          <path android:fillColor="#F5C33B" android:pathData="M54,41a13,13 0,1 0,0.1 0z"/>
+          </vector>
+          EOF
+          mkdir -p "$(dirname 'app/src/main/assets/index.html')"
+          cat > 'app/src/main/assets/index.html' <<'EOF'
+          <!doctype html>
+          <html lang="es">
+          <head>
+          <meta charset="utf-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+          <title>Mi galería</title>
+          <meta name="claude:search" content="Galería de fotos personal. Permite agregar imágenes del dispositivo, verlas en cuadrícula o a pantalla completa, marcar favoritas y borrarlas. Las fotos se guardan en el navegador.">
+          <style>
+          :root{--bg:#eef1f4;--fg:#172033;--mute:#5b6579;--line:#c9d0da;--acc:#2447d8;--on:#fff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+          @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#121826;--fg:#e8ecf4;--mute:#9aa5ba;--line:#2e384c;--acc:#8ca4ff;--on:#0e1526;color-scheme:dark}}
+          :root[data-theme=dark]{--bg:#121826;--fg:#e8ecf4;--mute:#9aa5ba;--line:#2e384c;--acc:#8ca4ff;--on:#0e1526;color-scheme:dark}
+          html{scroll-padding-top:env(safe-area-inset-top,0px)}
+          body{margin:0;background:var(--bg);color:var(--fg);font:16px 'Bricolage Grotesque',system-ui,sans-serif}
+          main{max-width:900px;margin:auto;padding:16px}
+          header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+          h1{font-size:2.2rem;margin:8px 0}
+          button,.add{font:inherit;border:1px solid var(--line);background:transparent;color:var(--fg);padding:10px 16px;border-radius:8px;cursor:pointer}
+          .add,.on{background:var(--acc);border-color:var(--acc);color:var(--on)}
+          .add:focus-within,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+          .add input{position:absolute;opacity:0;width:1px;height:1px}
+          nav{position:fixed;left:0;right:0;bottom:0;z-index:2;display:flex;justify-content:space-around;gap:8px;background:var(--bg);border-top:1px solid var(--line);padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px))}
+          nav button{border:0;border-radius:99px}
+          main{padding-bottom:90px!important}
+          header{justify-content:center!important;flex-direction:column;background:linear-gradient(#e8618c33,transparent);border-radius:24px;padding:8px 8px 16px}
+          .add{border-radius:99px}
+          #grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:4px}
+          #grid button{padding:0;border:0;border-radius:12px;aspect-ratio:1;overflow:hidden}
+          #grid img{width:100%;height:100%;object-fit:cover;display:block}
+          #msg{color:var(--mute);padding:48px 0;text-align:center}
+          dialog{border:0;padding:12px;background:var(--bg);color:var(--fg);width:100%;max-width:100%;height:100%;max-height:100%;box-sizing:border-box}
+          dialog[open]{display:flex;flex-direction:column;gap:12px;padding-top:max(12px,env(safe-area-inset-top));padding-bottom:max(12px,env(safe-area-inset-bottom))}
+          #big,#vid{flex:1;min-height:0;object-fit:contain;width:100%}
+          [hidden]{display:none!important}
+          #grid video{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+          #grid button{position:relative}
+          #grid .play::after{content:'▶';position:absolute;right:6px;bottom:4px;color:#fff;text-shadow:0 0 4px #000}
+          .bar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+          </style>
+          </head>
+          <body>
+          <main>
+          <svg viewBox="-50 -50 100 100" width="120" height="120" role="img" aria-label="Flor" style="display:block;margin:0 auto"><g fill="#e8618c"><ellipse cy="-27" rx="15" ry="22"/><ellipse cy="-27" rx="15" ry="22" transform="rotate(60)"/><ellipse cy="-27" rx="15" ry="22" transform="rotate(120)"/><ellipse cy="-27" rx="15" ry="22" transform="rotate(180)"/><ellipse cy="-27" rx="15" ry="22" transform="rotate(240)"/><ellipse cy="-27" rx="15" ry="22" transform="rotate(300)"/></g><circle r="15" fill="#f5c33b"/></svg>
+          <header><h1>Mi galería</h1><label class="add">Agregar fotos o videos<input id="file" type="file" accept="image/*,video/*" multiple></label></header>
+          <nav><button id="all" class="on">Fotos</button><button id="vids">Videos</button><button id="favs">Favoritos</button></nav>
+          <div id="grid"></div>
+          <p id="msg">Cargando…</p>
+          </main>
+          <dialog id="view">
+          <img id="big" alt="Foto ampliada">
+          <video id="vid" controls playsinline hidden></video>
+          <div class="bar"><button id="prev">Anterior</button><button id="next">Siguiente</button><button id="fav"></button><button id="del">Borrar</button><button id="close">Cerrar</button></div>
+          </dialog>
+          <script>
+          const $=id=>document.getElementById(id);
+          let db,photos=[],onlyFav=false,onlyVid=false,cur=0,note='';
+          const list=()=>photos.filter(p=>(!onlyFav||p.fav)&&(!onlyVid||p.blob.type.startsWith('video/')));
+          const isVideo=p=>p.blob.type.startsWith('video/');
+          function store(op,val){
+            if(!db)return;
+            try{const t=db.transaction('p','readwrite');t.objectStore('p')[op](val);
+              t.onerror=t.onabort=()=>{note='No se pudo guardar el cambio en este dispositivo.';render()};
+            }catch(e){note='No se pudo guardar el cambio en este dispositivo.';render()}
+          }
+          function render(){
+            $('grid').replaceChildren(...list().map((p,i)=>{
+              const b=document.createElement('button'),v=isVideo(p),m=document.createElement(v?'video':'img');
+              if(v){m.muted=true;m.playsInline=true;m.preload='metadata';m.src=p.url+'#t=0.1';b.className='play';b.setAttribute('aria-label',p.name)}else{m.src=p.url;m.alt=p.name}
+              b.append(m);b.onclick=()=>{show(i);$('view').showModal()};return b;
+            }));
+            $('msg').textContent=note||(list().length?'':onlyFav?'Aún no tienes favoritos. Abre una foto o video y márcalo.':onlyVid?'Aún no tienes videos.':'Tu galería está vacía. Toca “Agregar fotos o videos” para empezar.');
+          }
+          function show(i){
+            const l=list();cur=(i+l.length)%l.length;
+            const v=isVideo(l[cur]);
+            stop();$('big').hidden=v;$('vid').hidden=!v;
+            if(v)$('vid').src=l[cur].url;else $('big').src=l[cur].url;
+            $('fav').textContent=l[cur].fav?'Quitar de favoritas':'Favorita';
+            $('del').textContent='Borrar';
+          }
+          function stop(){const v=$('vid');v.pause();v.removeAttribute('src');v.load()}
+          $('view').addEventListener('close',stop);
+          $('file').onchange=e=>{
+            for(const f of e.target.files){
+              const p={id:Date.now()+Math.random(),name:f.name,blob:f,fav:false};
+              store('put',p);photos.unshift({...p,url:URL.createObjectURL(f)});
+            }
+            e.target.value='';onlyFav=onlyVid=false;tabs();
+          };
+          function tabs(){$('all').className=onlyFav||onlyVid?'':'on';$('vids').className=onlyVid?'on':'';$('favs').className=onlyFav?'on':'';render()}
+          $('all').onclick=()=>{onlyFav=onlyVid=false;tabs()};
+          $('vids').onclick=()=>{onlyVid=true;onlyFav=false;tabs()};
+          $('favs').onclick=()=>{onlyFav=true;onlyVid=false;tabs()};
+          $('prev').onclick=()=>show(cur-1);
+          $('next').onclick=()=>show(cur+1);
+          $('close').onclick=()=>$('view').close();
+          $('fav').onclick=()=>{
+            const p=list()[cur];p.fav=!p.fav;
+            const {url,...d}=p;store('put',d);render();
+            list().length?show(cur):$('view').close();
+          };
+          $('del').onclick=()=>{
+            if($('del').textContent==='Borrar'){$('del').textContent='Confirmar borrado';return}
+            const p=list()[cur];store('delete',p.id);URL.revokeObjectURL(p.url);
+            photos=photos.filter(x=>x!==p);$('view').close();render();
+          };
+          function fail(){db=null;note='Este navegador no permite guardar: las fotos se perderán al cerrar.';render()}
+          try{
+            const r=indexedDB.open('galeria',1);
+            r.onupgradeneeded=()=>r.result.createObjectStore('p',{keyPath:'id'});
+            r.onerror=fail;
+            r.onsuccess=()=>{
+              db=r.result;
+              const q=db.transaction('p').objectStore('p').getAll();
+              q.onsuccess=()=>{photos=photos.concat(q.result.filter(d=>!photos.some(p=>p.id===d.id)).reverse().map(d=>({...d,url:URL.createObjectURL(d.blob)})));render()};
+              q.onerror=fail;
+            };
+          }catch(e){fail()}
+          </script>
+          </body>
+          </html>
+          EOF
+          mkdir -p "$(dirname 'app/src/main/java/com/galeria/flor/MainActivity.java')"
+          cat > 'app/src/main/java/com/galeria/flor/MainActivity.java' <<'EOF'
+          package com.galeria.flor;
+          import android.app.Activity;
+          import android.content.Intent;
+          import android.net.Uri;
+          import android.os.Bundle;
+          import android.webkit.*;
+          import java.io.InputStream;
+          import java.util.Scanner;
+          public class MainActivity extends Activity{
+           ValueCallback<Uri[]> pending;
+           protected void onCreate(Bundle b){
+            super.onCreate(b);
+            WebView web=new WebView(this);
+            web.getSettings().setJavaScriptEnabled(true);
+            web.getSettings().setDomStorageEnabled(true);
+            web.setWebChromeClient(new WebChromeClient(){
+             public boolean onShowFileChooser(WebView v,ValueCallback<Uri[]> cb,FileChooserParams p){
+              if(pending!=null)pending.onReceiveValue(null);
+              pending=cb;
+              Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
+               .putExtra(Intent.EXTRA_MIME_TYPES,new String[]{"image/*","video/*"}).putExtra(Intent.EXTRA_ALLOW_MULTIPLE,true);
+              startActivityForResult(i,1);
+              return true;
+             }
+            });
+            try(InputStream in=getAssets().open("index.html");Scanner s=new Scanner(in,"UTF-8")){
+             web.loadDataWithBaseURL("https://galeria.local/",s.useDelimiter("\\A").next(),"text/html","UTF-8",null);
+            }catch(Exception e){throw new RuntimeException(e);}
+            setContentView(web);
+           }
+           protected void onActivityResult(int q,int res,Intent data){
+            if(q!=1||pending==null)return;
+            Uri[] out=null;
+            if(res==RESULT_OK&&data!=null){
+             if(data.getClipData()!=null){
+              out=new Uri[data.getClipData().getItemCount()];
+              for(int i=0;i<out.length;i++)out[i]=data.getClipData().getItemAt(i).getUri();
+             }else if(data.getData()!=null)out=new Uri[]{data.getData()};
+            }
+            pending.onReceiveValue(out);pending=null;
+           }
+          }
+          EOF
+      - run: gradle assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MiGaleria
+          path: app/build/outputs/apk/debug/app-debug.apk
