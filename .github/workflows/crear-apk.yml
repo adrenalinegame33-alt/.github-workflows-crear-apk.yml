@@ -15,6 +15,7 @@ jobs:
           pluginManagement{repositories{google();mavenCentral();gradlePluginPortal()}}
           dependencyResolutionManagement{repositories{google();mavenCentral()}}
           include ':app'
+          rootProject.name='MiGaleria'
           EOF
           mkdir -p "$(dirname 'build.gradle')"
           cat > 'build.gradle' <<'EOF'
