@@ -35,6 +35,7 @@ jobs:
           cat > 'settings.gradle' <<'EOF'
           pluginManagement{repositories{google();mavenCentral();gradlePluginPortal()}}
           dependencyResolutionManagement{repositories{google();mavenCentral()}}
+          rootProject.name='Nitivista'
           include ':app'
           EOF
           mkdir -p "$(dirname 'build.gradle')"
